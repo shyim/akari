@@ -33,7 +33,7 @@ Akari (灯, "light") is a PHP C extension that illuminates your application's be
 ## Architecture
 
 ```
-PHP-FPM / CLI                        Go Forwarder                    Collector
+PHP-FPM / CLI                        Rust Forwarder                  Collector
 ┌──────────────────┐  UDP/msgpack ┌─────────────────┐  OTLP/HTTP  ┌───────────┐
 │                  │──sendto()──> │                 │──POST JSON> │  Jaeger   │
 │  akari (Akari)   │  fire&forget │ akari-forwarder │             │  Tempo    │
@@ -41,7 +41,7 @@ PHP-FPM / CLI                        Go Forwarder                    Collector
 └──────────────────┘              └─────────────────┘             └───────────┘
 ```
 
-Spans are serialized as compact msgpack and sent via UDP to a local Go forwarder, which batches and forwards them to your OTLP collector. Log records emitted with `Akari\log()` travel the same UDP path and are forwarded to the collector's `/v1/logs` endpoint (spans go to `/v1/traces`).
+Spans are serialized as compact msgpack and sent via UDP to a local Rust forwarder, which batches and forwards them to your OTLP collector. Log records emitted with `Akari\log()` travel the same UDP path and are forwarded to the collector's `/v1/logs` endpoint (spans go to `/v1/traces`).
 
 ---
 
@@ -87,7 +87,7 @@ make install
 
 ```bash
 cd forwarder
-go build -o akari-forwarder ./cmd/akari-forwarder
+cargo build --release
 ```
 
 #### 3. Configure
@@ -102,7 +102,7 @@ akari.service_name=my-app
 #### 4. Start the forwarder
 
 ```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./akari-forwarder
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./target/release/akari-forwarder
 ```
 
 Then restart PHP-FPM or run your CLI app. Traces will appear in your collector within seconds.
@@ -385,8 +385,9 @@ src/
 ├── sql_normalize.c               # SQL normalization + truncation
 └── msgpack_write.h               # Header-only msgpack encoder
 forwarder/
-├── cmd/akari-forwarder/           # Go entry point
-└── internal/                     # Receiver, buffer, transform, forwarder
+├── Cargo.toml                    # Rust crate manifest
+├── src/                          # Entry point, config, receiver, buffer, transform, HTTP forwarder
+└── benches/                      # Divan / CodSpeed benchmarks
 tests/
 └── *.phpt                        # 78 PHPT integration tests
 ```
@@ -395,14 +396,14 @@ tests/
 
 ## Testing
 
-Performance benchmarks for PHP tracing and the Go forwarder run through CodSpeed.
+Performance benchmarks for PHP tracing and the Rust forwarder run through CodSpeed.
 See [the benchmark guide](benchmarks/README.md) for workloads, local commands,
 and CI setup.
 
 ```bash
 make test                          # Run all 78 PHPT tests
 make test TESTS=tests/010*         # Run specific tests
-cd forwarder && go test ./...      # Run Go forwarder tests
+cd forwarder && cargo test         # Run Rust forwarder tests
 ```
 
 CI runs automatically on every push and PR via GitHub Actions:
@@ -415,7 +416,7 @@ CI runs automatically on every push and PR via GitHub Actions:
 
 - PHP 8.2+
 - macOS or Linux
-- Go 1.26+ (for the forwarder)
+- Rust (for building the forwarder from source)
 
 ---
 

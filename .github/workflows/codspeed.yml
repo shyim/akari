@@ -55,7 +55,7 @@ jobs:
           # Omitting run selects the commands in the root codspeed.yml.
 
   forwarder:
-    name: Go forwarder
+    name: Rust forwarder
     runs-on: namespace-profile-akari
     timeout-minutes: 20
     permissions:
@@ -64,15 +64,26 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
 
-      - name: Setup Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # ratchet:actions/setup-go@v6
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # ratchet:dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
         with:
-          go-version-file: forwarder/go.mod
-          cache-dependency-path: forwarder/go.sum
+          workspaces: forwarder -> target
+
+      - name: Install cargo-codspeed
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # ratchet:taiki-e/install-action@v2
+        with:
+          tool: cargo-codspeed
+
+      - name: Build forwarder benchmarks
+        working-directory: forwarder
+        run: cargo codspeed build -m walltime
 
       - name: Measure forwarder benchmarks
         uses: CodSpeedHQ/action@373d6868929f444bc08d901fd0eb0ad52a8875ea # ratchet:CodSpeedHQ/action@v5
         with:
           mode: walltime
           working-directory: forwarder
-          run: go test -bench=. ./...
+          run: cargo codspeed run -m walltime

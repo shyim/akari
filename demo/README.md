@@ -54,7 +54,7 @@ The `/logging.php` page (and `/complex.php`) emit structured log records with
 ## Architecture
 
 ```
-Browser → PHP/Apache → UDP/msgpack → Go forwarder ──OTLP/HTTP──> Grafana LGTM
+Browser → PHP/Apache → UDP/msgpack → Rust forwarder ──OTLP/HTTP──> Grafana LGTM
                                           ├── /v1/traces → Tempo
                                           └── /v1/logs   → Loki
 ```

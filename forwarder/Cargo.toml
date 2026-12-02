@@ -1,0 +1,39 @@
+[package]
+name = "akari-forwarder"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "UDP/MessagePack to OTLP/HTTP forwarder for the Akari PHP APM extension"
+
+[[bin]]
+name = "akari-forwarder"
+path = "src/main.rs"
+
+[dependencies]
+crossbeam-channel = "0.5"
+gethostname = "1"
+itoa = "1"
+rmp-serde = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+signal-hook = "0.4"
+socket2 = "0.6"
+ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
+
+[dev-dependencies]
+divan = { package = "codspeed-divan-compat", version = "6" }
+
+[[bench]]
+name = "transform"
+harness = false
+
+[[bench]]
+name = "buffer"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+debug = true

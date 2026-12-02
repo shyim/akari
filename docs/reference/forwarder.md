@@ -4,7 +4,7 @@ icon: lucide/forward
 
 # Forwarder
 
-The forwarder is a small Go service that receives spans and log records from
+The forwarder is a small Rust service that receives spans and log records from
 the extension over UDP (compact msgpack), batches them, and forwards them to
 your OTLP collector over HTTP. Spans go to `/v1/traces`; log records go to
 `/v1/logs`.
@@ -24,8 +24,8 @@ your OTLP collector over HTTP. Spans go to `/v1/traces`; log records go to
 
     ```bash
     cd forwarder
-    go build -o akari-forwarder ./cmd/akari-forwarder
-    OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./akari-forwarder
+    cargo build --release
+    OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./target/release/akari-forwarder
     ```
 
 ## Configuration

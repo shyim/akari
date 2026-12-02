@@ -12,7 +12,7 @@ graph LR
   subgraph PHP["PHP-FPM / CLI"]
     A["akari extension"]
   end
-  subgraph FWD["Go forwarder"]
+  subgraph FWD["Rust forwarder"]
     B["akari-forwarder"]
   end
   subgraph COL["Collector"]
@@ -22,7 +22,7 @@ graph LR
   B -- "OTLP / HTTP — POST JSON" --> C
 ```
 
-Spans are serialized as compact msgpack and sent via UDP to the local Go
+Spans are serialized as compact msgpack and sent via UDP to the local Rust
 forwarder, which batches and forwards them to your OTLP collector. Because the
 export is fire-and-forget UDP, the extension never blocks on the network — a
 slow or absent collector cannot slow down PHP request handling.
@@ -97,8 +97,9 @@ src/
 ├── sql_normalize.c               # SQL normalization + truncation
 └── msgpack_write.h               # Header-only msgpack encoder
 forwarder/
-├── cmd/akari-forwarder/          # Go entry point
-└── internal/                     # Receiver, buffer, transform, forwarder
+├── Cargo.toml                    # Rust crate manifest
+├── src/                          # Entry point, config, receiver, buffer, transform, HTTP forwarder
+└── benches/                      # Divan / CodSpeed benchmarks
 tests/
 └── *.phpt                        # PHPT integration tests
 ```

@@ -1,7 +1,7 @@
 # Benchmarks
 
 The [CodSpeed workflow](../.github/workflows/codspeed.yml) measures the PHP
-extension and Go forwarder on pushes to `main`, pull requests, and manual runs.
+extension and Rust forwarder on pushes to `main`, pull requests, and manual runs.
 Both jobs use GitHub-hosted `ubuntu-latest` runners and OIDC authentication;
 no custom runners or `CODSPEED_TOKEN` secret are needed. Connect `shyim/akari`
 in CodSpeed to receive reports. See
@@ -57,21 +57,17 @@ For uploaded local results, first run `codspeed auth login`, then omit
 `--skip-upload`. Local and GitHub-hosted walltime results depend on the machine
 and its load; account for that variance when comparing commits.
 
-## Go forwarder
+## Rust forwarder
 
 ```bash
 cd forwarder
-go test -run '^$' -bench . -benchmem ./...
-codspeed run -m walltime --skip-upload -- go test -bench=. ./...
+cargo bench
+cargo codspeed build -m walltime && codspeed run -m walltime --skip-upload -- cargo codspeed run -m walltime
 ```
 
-The native Go benchmarks cover MessagePack decoding through OTLP JSON encoding
-for traces and logs at 1, 16, and 64 records per datagram. Fixtures use fixed
-timestamps, realistic attributes, and the extension's ASCII hex identifiers.
-Fixture construction and result validation are outside the timed `b.Loop()`.
-Buffer benchmarks measure enqueue/dequeue batches of 1, 16, and 64 payloads,
-plus rejection when the queue is full. They need no network services.
-`go test` reports allocations as well as time per operation.
-
-Keep the CodSpeed Go invocation to its supported `-bench` flag; use ordinary
-`go test` for additional options such as `-benchmem` and `-benchtime`.
+The Rust benchmarks (using `divan` via `codspeed-divan-compat`) cover MessagePack
+decoding through OTLP JSON encoding for traces and logs at 1, 16, and 64 records
+per datagram. Fixtures use fixed timestamps, realistic attributes, and the
+extension's ASCII hex identifiers. Fixture construction is outside the timed
+closure. Buffer benchmarks measure enqueue/dequeue batches of 1, 16, and 64
+payloads, plus rejection when the queue is full. They need no network services.

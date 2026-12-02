@@ -5,7 +5,7 @@ icon: lucide/wrench
 # Installation
 
 Akari has two components: the **PHP extension** (`akari.so`), which runs inside
-PHP-FPM/CLI and captures spans, and the **Go forwarder**, which receives those
+PHP-FPM/CLI and captures spans, and the **Rust forwarder**, which receives those
 spans over UDP and forwards them to your OTLP collector.
 
 ## 1. Install the extension
@@ -75,12 +75,12 @@ docker run -d --name akari-forwarder \
   ghcr.io/shyim/akari/akari-forwarder:latest
 ```
 
-Prefer to build it yourself? It's a standard Go binary (requires Go 1.26+):
+Prefer to build it yourself? It's a standard Rust binary:
 
 ```bash
 cd forwarder
-go build -o akari-forwarder ./cmd/akari-forwarder
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./akari-forwarder
+cargo build --release
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ./target/release/akari-forwarder
 ```
 
 See [Forwarder](../reference/forwarder.md) for every configuration option.
