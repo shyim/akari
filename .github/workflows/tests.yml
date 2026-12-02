@@ -12,20 +12,28 @@ permissions:
 jobs:
   forwarder:
     runs-on: ubuntu-latest
-    name: Go forwarder
+    name: Rust forwarder
 
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
 
-      - name: Setup Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # ratchet:actions/setup-go@v6
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # ratchet:dtolnay/rust-toolchain@stable
         with:
-          go-version-file: forwarder/go.mod
-          cache-dependency-path: forwarder/go.sum
+          components: clippy
 
-      - name: Run Go tests
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+        with:
+          workspaces: forwarder -> target
+
+      - name: Run Rust tests
         working-directory: forwarder
-        run: go test ./...
+        run: cargo test --locked --all-targets
+
+      - name: Run Clippy
+        working-directory: forwarder
+        run: cargo clippy --locked --all-targets -- -D warnings
 
   linux:
     runs-on: ubuntu-latest

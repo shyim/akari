@@ -48,11 +48,11 @@ Grafana Tempo, Honeycomb, etc.).
 
 ```mermaid
 graph LR
-  A["PHP-FPM / CLI<br>akari extension"] -- "UDP / msgpack<br>fire & forget (~1μs)" --> B["akari-forwarder<br>(Go)"]
+  A["PHP-FPM / CLI<br>akari extension"] -- "UDP / msgpack<br>fire & forget (~1μs)" --> B["akari-forwarder<br>(Rust)"]
   B -- "OTLP / HTTP" --> C["Collector<br>Jaeger · Tempo · …"]
 ```
 
-Spans are serialized as compact msgpack and sent via UDP to a local Go
+Spans are serialized as compact msgpack and sent via UDP to a local Rust
 forwarder, which batches and forwards them to your OTLP collector. Log records
 emitted with `Akari\log()` travel the same UDP path and are forwarded to the
 collector's `/v1/logs` endpoint (spans go to `/v1/traces`).
@@ -83,7 +83,7 @@ collector's `/v1/logs` endpoint (spans go to `/v1/traces`).
 
 - PHP 8.2+
 - macOS or Linux
-- Go 1.26+ (for the forwarder)
+- Rust (for building the forwarder from source)
 
 ## License
 

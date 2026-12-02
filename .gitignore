@@ -42,9 +42,9 @@ tests/*.php
 tests/*.sh
 tests/*.mem
 
-# Go build
-forwarder/otel-forwarder
-forwarder/cmd/otel-forwarder/otel-forwarder
+# Forwarder build
+forwarder/target/
+forwarder/akari-forwarder
 
 # IDE
 .idea/
